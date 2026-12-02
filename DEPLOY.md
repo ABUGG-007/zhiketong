@@ -16,7 +16,22 @@
 
 ```bash
 mysql -uroot -p < sql/01_schema.sql
+mysql -uroot -p < sql/02_data.sql
 # 再依次执行增量脚本 03 → 20（新增表结构、索引与默认规则）
+```
+
+`02_data.sql` 不可跳过：`admin / 123456` 等可登录账号、默认租户与 SLA 策略都在该脚本中，跳过会登录失败。
+
+Windows PowerShell 不支持 `<` 输入重定向，需交给 cmd 执行，密码用 `MYSQL_PWD` 传递可避免逐次输入：
+
+```powershell
+$env:MYSQL_PWD = "你的MySQL密码"
+cmd /c "mysql -uroot < sql\01_schema.sql"
+cmd /c "mysql -uroot < sql\02_data.sql"
+for ($i = 3; $i -le 20; $i++) {
+  $f = (Get-ChildItem sql -Filter ('{0:D2}_*.sql' -f $i)).FullName
+  cmd /c "mysql -uroot < `"$f`""
+}
 ```
 
 数据库连接参数位于 `src/main/resources/application.yml`，均为 `${环境变量:默认值}` 形式：
