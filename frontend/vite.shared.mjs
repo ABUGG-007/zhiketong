@@ -37,8 +37,9 @@ export const serverOptions = {
 }
 
 export const previewOptions = {
-  host: '127.0.0.1',
+  host: '0.0.0.0',
   port: 4173,
+  allowedHosts: true,
   strictPort: false,
   proxy
 }
